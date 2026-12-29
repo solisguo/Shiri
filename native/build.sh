@@ -4,6 +4,10 @@ cd "${0:A:h:h}"
 export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$HOME/.goenv/shims:/opt/homebrew/bin:/usr/local/bin:$PATH"
 export MACOSX_DEPLOYMENT_TARGET=14.0
 export CARGO_TARGET_DIR="${CARGO_TARGET_DIR:-$PWD/desktop/target}"
+# Keep absolute development paths out of panic messages in the packaged app.
+if [[ -z "${RUSTFLAGS:-}" && -z "${CARGO_ENCODED_RUSTFLAGS:-}" ]]; then
+  export CARGO_ENCODED_RUSTFLAGS="--remap-path-prefix=$HOME=home"$'\x1f'"--remap-path-prefix=$PWD=shiri"$'\x1f'"--remap-path-prefix=$CARGO_TARGET_DIR=build"
+fi
 output="${1:-$PWD/dist/Shiri.app}"
 if [[ "$output" != /*.app || -e "$output" ]]; then
   echo '请使用尚不存在的 .app 绝对路径。' >&2

@@ -54,6 +54,9 @@ pub fn start_service() -> Result<(), String> {
     if ready()? {
         return Ok(());
     }
+    if cfg!(debug_assertions) && option_env!("SHIRI_PREVIEW").is_some() {
+        return Err("请先启动独立的预览服务。".into());
+    }
     let data = data_path();
     std::fs::create_dir_all(&data).map_err(|e| format!("无法创建数据目录，{e}"))?;
     #[cfg(unix)]

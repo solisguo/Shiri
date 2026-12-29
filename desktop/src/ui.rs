@@ -115,7 +115,7 @@ impl Desk {
     ) -> Stateful<Div> {
         let title = name.into();
         let p = self.ink();
-        let id: SharedString = format!("{event:?}").into();
+        let id: SharedString = format!("{event:?}-{title}").into();
         row()
             .id(id)
             .role(Role::Button)

@@ -195,6 +195,16 @@ impl Desk {
             },
         )
         .detach();
+        let weak = c.weak_entity();
+        w.observe_window_appearance(move |w, c| {
+            let _ = weak.update(c, |s, c| {
+                if let Some(cfg) = &s.config {
+                    let appearance = cfg.appearance.clone();
+                    s.apply_appearance(&appearance, w, c);
+                }
+            });
+        })
+        .detach();
         view.start(w, c);
         c.spawn_in(w, async move |this, c| {
             loop {
@@ -291,8 +301,14 @@ impl Desk {
     fn apply_config(&mut self, cfg: Config, w: &mut Window, c: &mut Context<Self>) {
         self.fields.set_config(&cfg, w, c);
         self.length = cfg.report_length.clone();
-        self.dark = cfg.appearance == "dark"
-            || cfg.appearance == "system"
+        self.apply_appearance(&cfg.appearance, w, c);
+        self.prefs = Some(cfg.clone());
+        self.config = Some(cfg);
+    }
+
+    fn apply_appearance(&mut self, appearance: &str, w: &mut Window, c: &mut Context<Self>) {
+        self.dark = appearance == "dark"
+            || appearance == "system"
                 && matches!(
                     w.appearance(),
                     WindowAppearance::Dark | WindowAppearance::VibrantDark
@@ -306,8 +322,7 @@ impl Desk {
             Some(w),
             c,
         );
-        self.prefs = Some(cfg.clone());
-        self.config = Some(cfg);
+        c.notify();
     }
 
     fn params(&self, op: &str) -> Request {
@@ -594,7 +609,7 @@ impl Desk {
         }
     }
     pub fn event(&mut self, action: Event, w: &mut Window, c: &mut Context<Self>) {
-        if self.saving || self.syncing {
+        if self.saving || (self.syncing && !matches!(action, Event::Close)) {
             return;
         }
         if matches!(action, Event::Clear) {
@@ -622,7 +637,6 @@ impl Desk {
                 | Event::Now
                 | Event::Close
                 | Event::Refill
-                | Event::Clear
                 | Event::Search
                 | Event::Move(_)
         ) && self.unsaved(c)

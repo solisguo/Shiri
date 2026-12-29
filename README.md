@@ -47,6 +47,8 @@ rustup target add x86_64-pc-windows-msvc
 
 解压 `dist/Shiri-windows-x64.zip` 后运行 `Shiri.exe`，保留同目录的 `shiri-service.exe`。便携版会启动自己的本机服务，退出时关闭它。采集 Git 需要本机安装 Git，并设置本人邮箱。
 
+如果当前 Windows 图形环境无法创建桌面窗口，可运行 `open-web.cmd` 使用本机网页。它会复用正在运行的服务，或在相同数据目录中启动一个服务窗口。需要保持该服务窗口开启，关闭后停止本次采集。
+
 ## 数据和隐私
 
 | 内容 | 说明 |

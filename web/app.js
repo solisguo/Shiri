@@ -87,7 +87,7 @@ function report(){
   main.innerHTML=`<div class="title"><div><h1>${esc(r.title)}</h1><p class="sub">${range(r)}　·　${r.dates} 天　${r.projects} 个项目　${r.count} 条记录</p></div>${picker()}</div>
     <div class="bar toolbar">${tabs(kinds,kind,'kind')}${kind==='week'?tabs(lengths,lengthKey,'length'):''}</div>
     ${warnings.map(d=>`<div class="bar warn block">${display(d)}${r.stale.includes(d)?'的记录已变化，暂用自动小结':'没有提取到完整结果'}${button('brief:'+d,'复核小结')}</div>`).join('')}
-    ${r.count?`<div class="bar block"><span class="sub" id="wordCount">${len(text)} 字${dirty?' · 未保存':''}${r.end>today?' · 截至'+today:''}</span>
+    ${r.count||draft!==null?`<div class="bar block"><span class="sub" id="wordCount">${len(text)} 字${dirty?' · 未保存':''}${r.end>today?' · 截至'+today:''}</span>
     <div class="actions">${button('edit-report',editing?'预览':'编辑')}${button('copy','复制正文')}${button('save','保存到存档','primary',saving)}</div></div>
     ${editing?`<textarea id="reportText" class="editor block" aria-label="报告正文">${esc(text)}</textarea>`:documentBody(text,r,true)}
     <footer><div class="actions">${button('regenerate','重新生成')}${button('audit','核对明细')}${button('prompt','复制润色指令')}</div><div class="actions">${button('download','导出 Markdown')}<a href="/api/material?${esc(params())}" download>导出素材</a></div></footer>`:empty()}
@@ -195,7 +195,7 @@ function openForm(title,body,save){
     try{
       await save(fields)
       dialogChanged=false;dialog.close()
-      if(!dirty)await render()
+      if(!dirty){editing=false;await render()}
       notice('已保存')
     }catch(e){notice(e.message)}
     finally{dialogSaving=false;for(const e of form.elements)e.disabled=false}
@@ -330,7 +330,7 @@ async function sync(){
   try{
     const state=await request('sync',{})
     showStatus(state)
-    if(!dirty&&!dialog.open&&!saving)await render()
+    if(!dirty&&!dialog.open&&!saving&&!editing){draft=null;await render()}
     notice(state.warnings.length?'部分来源读取失败，请查看设置':'已同步，'+state.changed+' 条变更')
   }finally{b.disabled=false;b.textContent='同步'}
 }
@@ -340,13 +340,14 @@ async function save(){
   if(!body)throw Error('请先填写报告正文')
   const saveDay=chosen,saveKind=kind
   saving=true
-  const editor=$('#reportText')
+  const editor=$('#reportText'),submit=$('[data-action=save]')
   if(editor)editor.readOnly=true
+  if(submit)submit.disabled=true
   try{
     const result=await request('save',{kind:saveKind,day:saveDay,body})
-    draft=body;dirty=false;editing=false;report()
+    draft=body;dirty=false;editing=false;saving=false;report()
     notice(result.created?'已存入报告存档':'内容没有变化，已保留原存档')
-  }finally{saving=false;if(editor)editor.readOnly=false}
+  }finally{saving=false;if(editor)editor.readOnly=false;if(submit)submit.disabled=false}
 }
 function changeDay(day){
   chosen=day>today?today:day
@@ -387,7 +388,12 @@ async function perform(action){
     case 'refill':return
     case 'entry':return entry(arg)
     case 'new':return entry()
-    case 'brief':if(!leave())return;return brief(arg)
+    case 'brief':
+      if(page==='report'&&dirty){
+        if(!leave())return
+        report()
+      }
+      return brief(arg)
     case 'archive-page':historyPage+=Number(arg);return render()
   }
   if(!leave())return
