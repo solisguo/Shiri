@@ -1,0 +1,11 @@
+{
+  "roots": [],
+  "extra_emails": [],
+  "from": "2026-01-01",
+  "minutes": 15,
+  "projects": {},
+  "appearance": "light",
+  "report_length": "standard",
+  "disable_git": false,
+  "disable_codex": false
+}

@@ -1,0 +1,14 @@
+.DS_Store
+desktop/target/
+dist/
+shiri
+shiri.sqlite*
+config.json
+*.dump
+*.log
+*.db
+backups/
+*.app/
+*.exe
+__pycache__/
+.taste-skill/

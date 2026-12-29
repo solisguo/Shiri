@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <linearGradient id="cover" x2="0.16" y2="1">
+      <stop stop-color="#298e7b"/><stop offset="1" stop-color="#10564f"/>
+    </linearGradient>
+    <linearGradient id="sheet" x2="0" y2="1">
+      <stop stop-color="#fffefa"/><stop offset="1" stop-color="#e2efe9"/>
+    </linearGradient>
+  </defs>
+  <rect x="99" y="110" width="826" height="826" rx="190" fill="#1a302d" opacity=".13"/>
+  <rect x="99" y="99" width="826" height="826" rx="190" fill="url(#cover)"/>
+  <path d="M230 291q0-50 50-50h464q50 0 50 50v438q0 69-69 69H299q-69 0-69-69Z" fill="#133d38" opacity=".47"/>
+  <rect x="230" y="216" width="563" height="562" rx="74" fill="url(#sheet)"/>
+  <path d="M354 245h316" stroke="#226b60" stroke-width="24" stroke-linecap="round" opacity=".15"/>
+  <path d="M350 219v64m324-64v64" stroke="#15584f" stroke-width="36" stroke-linecap="round"/>
+  <path d="M380 566a132 132 0 0 1 264 0" fill="#eda444"/>
+  <g fill="none" stroke="#c87923" stroke-width="26" stroke-linecap="round">
+    <path d="M512 385v-29m-130 80-22-22m282 22 22-22"/>
+  </g>
+  <path d="M322 570h380M356 646h312" fill="none" stroke="#18675c" stroke-width="38" stroke-linecap="round"/>
+</svg>
